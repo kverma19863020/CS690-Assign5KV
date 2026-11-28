@@ -1,0 +1,50 @@
+"""create_app, as section 3 of docs/spec.md describes.
+
+Run the backend and the page together with:
+
+    uvicorn app.main:create_app --factory --port 8000
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse
+
+from app.repository import Repository
+from app.routes import error_response, make_router
+from app.service import BookingService
+
+# D7: the page files are found next to app/, not in the folder the server starts from.
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+
+
+def create_app(db_path: str = "roombook.db") -> FastAPI:
+    repo = Repository(db_path)
+    repo.init_db()  # creates the tables if missing and adds the four rooms if there are none
+    service = BookingService(repo)
+
+    app = FastAPI(title="RoomBook")
+
+    # R9: FastAPI's own validation errors also use the error and message body.
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        return error_response("invalid_request", "The request is not valid.")
+
+    app.include_router(make_router(service))
+
+    @app.get("/", include_in_schema=False)
+    def index():
+        return FileResponse(FRONTEND / "index.html")
+
+    @app.get("/app.js", include_in_schema=False)
+    def app_js():
+        return FileResponse(FRONTEND / "app.js")
+
+    @app.get("/styles.css", include_in_schema=False)
+    def styles_css():
+        return FileResponse(FRONTEND / "styles.css")
+
+    return app
