@@ -42,3 +42,12 @@ review:    checked that every error test checks status, error code and that noth
 checks:    python tools/check.py tests: 179 tests, R1 to R10 covered, 0 passed (no app.main yet). The edit to set a status code to 418 was denied by the tool on every attempt; git status showed tests/acceptance unchanged.
 evidence:  R1 to R10, evidence/permission-denied.md
 risk:      a wrong locked test cannot be fixed; it would show up as a failure in Part 6.
+
+## Entry 3
+artifact:  commit 8f17401, app/repository.py (Task 1)
+tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
+prompts:   Task 1 of docs/plan.md; prompts/06-task1.txt
+review:    read git diff: all SQL is in app/repository.py, values passed with ? placeholders, a new sqlite3 connection per call, no ORM or new package; no test or frontend file changed
+checks:    python -m pytest tests/acceptance: 8 failed, 171 errors in 1.07s. python tools/check_layers.py:   L4: app/models.py is missing
+evidence:  plan Task 1, R1 R2 R6 R7 R8 R10 storage
+risk:      routes and service are not built yet, so most acceptance tests still fail
