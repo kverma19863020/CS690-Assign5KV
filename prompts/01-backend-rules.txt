@@ -1,0 +1,3 @@
+Asked Claude (claude.ai chat) to reword the handout's Part 1 bullet list into a short
+"Backend rules" section for AGENTS.md, under 30 lines, plus one rule of my own
+(SQL values only through ? placeholders).

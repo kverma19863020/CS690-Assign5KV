@@ -18,4 +18,20 @@ another team. The backend in `app/` is built to match `docs/spec.md`.
 
 ## Backend rules
 
-(Part 1: write this section.)
+- `app/routes.py` only handles HTTP: it reads the request, calls the service, and turns
+  the result or error into a response. No rules and no SQL here.
+- `app/service.py` enforces every rule in section 5 of `docs/spec.md` (R1 to R10), in the
+  order R9 gives. It raises errors; it does not build HTTP responses.
+- `app/repository.py` is the only file that contains SQL.
+- `app/models.py` holds the request shapes.
+- `app/main.py` defines `create_app(db_path: str = "roombook.db")` exactly as section 3 of
+  the spec says: it creates the tables, adds the four rooms if missing, and serves the page.
+- Every error response uses the R9 body: `{"error": "<code>", "message": "<text>"}`,
+  including FastAPI's own validation errors, with codes from section 6 only.
+- Use `sqlite3` from the standard library. No ORM and no new packages.
+- Open a new database connection for each repository call, never one shared connection:
+  FastAPI runs requests on several threads.
+- My rule: always pass values to SQL with `?` placeholders, never by building the SQL
+  string with f-strings or `+`.
+- After every task, run `python tools/check_layers.py` and `python -m pytest`, and report
+  both results.
