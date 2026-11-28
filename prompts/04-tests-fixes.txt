@@ -1,0 +1,1 @@
+Follow-up: asked the test-writer subagent to make every error test check status, error code and that nothing was saved; never check message; and add boundaries (180/210 min, 08:00/22:00, 07:30/22:30, touching, 40/41 chars, blank name, 2031-02-30, 24:00, :15), R9 order cases, room_id "1"/true, and R10 cases with new_client.

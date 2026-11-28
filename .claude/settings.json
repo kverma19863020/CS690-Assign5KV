@@ -10,7 +10,8 @@
     "deny": [
       "Edit(/frontend/**)",
       "Bash(git push:*)",
-      "Bash(rm -rf:*)"
+      "Bash(rm -rf:*)",
+      "Edit(/tests/acceptance/**)"
     ]
   }
 }
