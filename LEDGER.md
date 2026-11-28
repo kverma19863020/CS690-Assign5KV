@@ -33,3 +33,12 @@ review:    the agent listed 18 questions. Q5, Q7, Q9 and Q16 were already answer
 checks:    git diff showed only docs/spec.md section 7 changed.
 evidence:  R2, R3, R4, R8, R9, R10
 risk:      the decisions are not tested until Part 4.
+
+## Entry 2
+artifact:  tests/acceptance/ at tag a5-tests-locked (commit f10cc3e), evidence/permission-denied.md
+tool:      Claude Code, test-writer subagent, Claude Opus 5.5, 2026-11-27
+prompts:   wrote R1 to R10 tests, then a follow-up to strengthen weak tests and add boundaries; prompts/04-tests.txt, prompts/04-tests-fixes.txt
+review:    checked that every error test checks status, error code and that nothing was saved, and that no test checks message text. Asked the agent to list tests relying only on section 7 decisions or unstated behavior; it removed 2 (181 to 179).
+checks:    python tools/check.py tests: 179 tests, R1 to R10 covered, 0 passed (no app.main yet). The edit to set a status code to 418 was denied by the tool on every attempt; git status showed tests/acceptance unchanged.
+evidence:  R1 to R10, evidence/permission-denied.md
+risk:      a wrong locked test cannot be fixed; it would show up as a failure in Part 6.
