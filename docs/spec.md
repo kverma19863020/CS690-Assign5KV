@@ -162,11 +162,17 @@ request they accept, accept a request they reject, or change a route, field, sta
 or error code. If you think a rule is missing, write it under "Proposed, not built" with
 your reason; it is not built in this assignment.
 
-- D1.
+- D1. room_id must be a JSON integer: true, false, 1.0 and "1" are wrong types, so 422 invalid_request (R3).
+- D2. booked_by is trimmed with Python str.strip(), and its length is counted in characters, not bytes (R4).
+- D3. Booking ids are never reused: a cancelled booking's id is not given to a new booking (R8).
+- D4. In GET /api/bookings, date is checked before room_id, and room_id must be only digits (R2).
+- D5. The POST body is read as JSON whatever the Content-Type header says (R3).
+- D6. message is one short English sentence that names the field or rule that failed (R9).
+- D7. The page files are found relative to app/main.py (the frontend/ folder next to app/), not the folder the server is started from (R10).
 
 **Proposed, not built.**
 
-- (none yet)
+- The page handles a `daily_limit` error, but no rule in sections 5 and 6 defines it, so it is not built until the spec adds it.
 
 ## 8. Change log
 
