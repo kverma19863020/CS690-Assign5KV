@@ -1,0 +1,2 @@
+Asked Claude (claude.ai chat) to reword the handout's Part 1 bullet list into a
+"Backend rules" section in plain, self-written style, under 30 lines.
