@@ -1,0 +1,2 @@
+Plan mode: plan R1-R10 backend in 3 tasks (repository; models+service; routes+main), with Not in this change.
+Then: save as docs/plan.md with required headings; Not in this change lists daily_limit, ORM, packages, login, frontend, new endpoints/fields/codes.
