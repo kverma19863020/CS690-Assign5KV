@@ -1,0 +1,3 @@
+Run the reviewer subagent on the files in app/ and the contract-checker subagent,
+at the same time. Then save each report, exactly as it was returned, in
+evidence/review.md and evidence/contract-check.md. Do not fix anything yet.
