@@ -60,3 +60,12 @@ review:    read git diff: service checks R3 to R7 in the R9 order and raises err
 checks:    python -m pytest tests/acceptance: 8 failed, 171 errors in 1.03s. python tools/check_layers.py:   L4: app/routes.py is missing
 evidence:  plan Task 2, R3 R4 R5 R6 R7 R8 R9
 risk:      routes and create_app are not built yet, so HTTP tests still fail
+
+## Entry 5
+artifact:  commit 3f459e3, app/routes.py, app/main.py (Task 3)
+tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
+prompts:   Task 3 of docs/plan.md; prompts/06-task3.txt
+review:    read git diff: routes only translate HTTP to service calls and errors to the R9 body; create_app(db_path) creates tables, seeds four rooms, serves frontend files relative to app/main.py (D7); no test or frontend file changed
+checks:    python -m pytest tests/acceptance: 179 passed in 4.01s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
+evidence:  plan Task 3, R1 to R10
+risk:      no test sends concurrent requests (see ADR 0001)
