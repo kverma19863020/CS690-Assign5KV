@@ -51,3 +51,12 @@ review:    read git diff: all SQL is in app/repository.py, values passed with ? 
 checks:    python -m pytest tests/acceptance: 8 failed, 171 errors in 1.07s. python tools/check_layers.py:   L4: app/models.py is missing
 evidence:  plan Task 1, R1 R2 R6 R7 R8 R10 storage
 risk:      routes and service are not built yet, so most acceptance tests still fail
+
+## Entry 4
+artifact:  commit 8280f84, app/models.py, app/service.py (Task 2)
+tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
+prompts:   Task 2 of docs/plan.md; prompts/06-task2.txt
+review:    read git diff: service checks R3 to R7 in the R9 order and raises errors with section 6 codes; no SQL outside repository.py; no test or frontend file changed
+checks:    python -m pytest tests/acceptance: 8 failed, 171 errors in 1.03s. python tools/check_layers.py:   L4: app/routes.py is missing
+evidence:  plan Task 2, R3 R4 R5 R6 R7 R8 R9
+risk:      routes and create_app are not built yet, so HTTP tests still fail
