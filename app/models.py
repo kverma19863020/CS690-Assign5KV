@@ -53,3 +53,7 @@ class BookingNotFound(ServiceError):
 
 class Overlap(ServiceError):
     code = "overlap"  # R7
+
+
+class DailyLimit(ServiceError):
+    code = "daily_limit"  # R11
