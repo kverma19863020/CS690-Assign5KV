@@ -1,0 +1,1 @@
+R11 tests drafted by Claude (claude.ai chat); I checked every expected value against R11.

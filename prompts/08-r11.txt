@@ -1,0 +1,1 @@
+docs/spec.md now has rule R11 (daily limit), and tests/acceptance/test_r11_daily_limit.py tests it. Implement R11 and nothing else, following AGENTS.md. Run python tools/check_layers.py and python -m pytest, and report the results.
