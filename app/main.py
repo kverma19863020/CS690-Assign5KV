@@ -20,6 +20,30 @@ from app.service import BookingService
 # D7: the page files are found next to app/, not in the folder the server starts from.
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
+# Where FastAPI says the bad value was, in words for the message.
+PLACES = {
+    "query": "query parameter",
+    "path": "path parameter",
+    "body": "field",
+    "header": "header",
+    "cookie": "cookie",
+}
+
+
+def validation_message(exc: RequestValidationError) -> str:
+    """D6: one short sentence that names the field that failed."""
+    errors = exc.errors()
+    loc = tuple(errors[0].get("loc", ())) if errors else ()
+    if not loc:
+        return "The request is not valid."
+    if errors[0].get("type") == "json_invalid":  # loc then holds a character position, not a field
+        return "The request body is not valid JSON."
+    field = ".".join(str(part) for part in loc[1:])
+    if not field:
+        return f"The request {loc[0]} is not valid."
+    place = PLACES.get(str(loc[0]), str(loc[0]))
+    return f"The {place} {field} is not valid."
+
 
 def create_app(db_path: str = "roombook.db") -> FastAPI:
     repo = Repository(db_path)
@@ -32,7 +56,7 @@ def create_app(db_path: str = "roombook.db") -> FastAPI:
     # R9: FastAPI's own validation errors also use the error and message body.
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
-        return error_response("invalid_request", "The request is not valid.")
+        return error_response("invalid_request", validation_message(exc))
 
     app.include_router(make_router(service))
 
