@@ -8,6 +8,7 @@ service does that.
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 
 ROOMS = [
@@ -77,28 +78,59 @@ class Repository:
                 ).fetchall()
         return [dict(row) for row in rows]
 
-    def has_overlap(self, room_id: int, date: str, start: str, end: str) -> bool:
-        """True if a booking in this room on this date starts before `end` and ends after
-        `start`. HH:MM strings are fixed width, so comparing them as text is correct."""
-        with closing(self._connect()) as conn:
-            row = conn.execute(
-                "SELECT 1 FROM bookings"
-                " WHERE room_id = ? AND date = ? AND start < ? AND ? < end"
-                " LIMIT 1",
-                (room_id, date, end, start),
-            ).fetchone()
-        return row is not None
-
-    def insert_booking(
-        self, room_id: int, date: str, start: str, end: str, booked_by: str
+    def insert_booking_checked(
+        self,
+        room_id: int,
+        date: str,
+        start: str,
+        end: str,
+        booked_by: str,
+        check: Callable[[bool, list[str]], None],
     ) -> dict:
-        with closing(self._connect()) as conn, conn:
+        """Read what R7 and R11 need, let `check` decide, then insert: all in one
+        BEGIN IMMEDIATE transaction on one connection (ADR 0001).
+
+        BEGIN IMMEDIATE takes SQLite's write lock before the first read, so a second
+        request waits here until this one commits or rolls back, and then sees its booking.
+        `check(overlaps, names_on_date)` is the service's rule check: it gets whether a
+        booking in this room on this date overlaps start to end, and the booked_by of every
+        booking on this date in any room. If it raises, nothing is inserted and the error
+        goes back to the caller. Do not split the reads and the insert into separate calls:
+        that reopens the race.
+        """
+        conn = sqlite3.connect(self.db_path, isolation_level=None)  # we issue BEGIN/COMMIT
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            # HH:MM strings are fixed width, so comparing them as text is correct.
+            overlaps = (
+                conn.execute(
+                    "SELECT 1 FROM bookings"
+                    " WHERE room_id = ? AND date = ? AND start < ? AND ? < end"
+                    " LIMIT 1",
+                    (room_id, date, end, start),
+                ).fetchone()
+                is not None
+            )
+            names = [
+                row[0]
+                for row in conn.execute(
+                    "SELECT booked_by FROM bookings WHERE date = ?", (date,)
+                ).fetchall()
+            ]
+            check(overlaps, names)
             cursor = conn.execute(
                 "INSERT INTO bookings (room_id, date, start, end, booked_by)"
                 " VALUES (?, ?, ?, ?, ?)",
                 (room_id, date, start, end, booked_by),
             )
             new_id = cursor.lastrowid
+            conn.execute("COMMIT")
+        except BaseException:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+            raise
+        finally:
+            conn.close()
         return {
             "id": new_id,
             "room_id": room_id,

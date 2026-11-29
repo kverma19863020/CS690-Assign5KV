@@ -114,26 +114,28 @@ class BookingService:
         self._check_times(request.start, request.end)  # R5
         if not could_exist(request.room_id) or not self.repo.room_exists(request.room_id):
             raise RoomNotFound(f"There is no room with id {request.room_id}.")  # R6
-        if self.repo.has_overlap(request.room_id, request.date, request.start, request.end):
-            raise Overlap("The room is already booked for part of that time.")  # R7
-        if self._bookings_held(name, request.date) >= DAILY_LIMIT:
-            raise DailyLimit(
-                f"One person may hold at most {DAILY_LIMIT} bookings on the same date."
-            )  # R11
-        # Every check has passed; this is the only write (R9: a failed request changes nothing).
-        return self.repo.insert_booking(
-            request.room_id, request.date, request.start, request.end, name
+
+        def check_conflicts(overlaps: bool, names_on_date: list[str]) -> None:
+            """R7, then R11. The repository calls this inside the write transaction that
+            also does the insert (ADR 0001), so no other booking can slip in between."""
+            if overlaps:
+                raise Overlap("The room is already booked for part of that time.")  # R7
+            if self._bookings_held(name, names_on_date) >= DAILY_LIMIT:
+                raise DailyLimit(
+                    f"One person may hold at most {DAILY_LIMIT} bookings on the same date."
+                )  # R11
+
+        # The only write, and only if check_conflicts passes (R9: a failed request changes nothing).
+        return self.repo.insert_booking_checked(
+            request.room_id, request.date, request.start, request.end, name, check_conflicts
         )
 
-    def _bookings_held(self, name: str, date: str) -> int:
-        """R11: how many bookings on this date, in any room, belong to the person called
-        `name`. Same person: equal after str.strip() and ignoring case (str.casefold())."""
+    @staticmethod
+    def _bookings_held(name: str, names_on_date: list[str]) -> int:
+        """R11: how many of the bookings on the date, in any room, belong to the person
+        called `name`. Same person: equal after str.strip() and ignoring case (str.casefold())."""
         person = name.strip().casefold()
-        return sum(
-            1
-            for booking in self.repo.list_bookings(date)
-            if booking["booked_by"].strip().casefold() == person
-        )
+        return sum(1 for booked_by in names_on_date if booked_by.strip().casefold() == person)
 
     @staticmethod
     def _parse_request(raw: bytes) -> BookingRequest:
