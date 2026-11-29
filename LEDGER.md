@@ -70,6 +70,15 @@ checks:    python -m pytest tests/acceptance: 179 passed in 4.01s. python tools/
 evidence:  plan Task 3, R1 to R10
 risk:      no test sends concurrent requests (see ADR 0001)
 
+## Entry 6
+artifact:  commit ab4933e (evidence/review.md, evidence/contract-check.md) and fix commits f4aa50a 39875c5 c5cbaef 5bca1f6
+tool:      Claude Code, reviewer subagent and contract-checker subagent, then main agent for fixes, Claude Opus 5.5, 2026-11-28
+prompts:   ran both read-only agents side by side, then one fix prompt per accepted finding; prompts/07-reviews.txt
+review:    reviewer reported 7 findings (2 blocking, 5 minor). I fixed 1 and 2 (500 on very long numeric ids), 4 (docs routes on) and 7 (message must name the field, D6). I rejected 3 (Python's own int limit), 5 (outside section 4 endpoints) and 6 (R7 race, left for ADR 0001). The contract-checker reported 1 mismatch (daily_limit on the page but not in the spec), rejected as not in the spec at that time. Every answer is in REPORT.md question 4.
+checks:    after each fix: python -m pytest tests/acceptance: 179 passed. python tools/check_layers.py: passed.
+evidence:  R2, R7, R8, R9, D6, evidence/review.md, evidence/contract-check.md
+risk:      the read-only agents could not run tests themselves; the R7 race stayed open until ADR 0001.
+
 ## Entry 7
 artifact:  commit dc05aaa, R11 in docs/spec.md, tests/acceptance/test_r11_daily_limit.py, app/
 tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
