@@ -1,0 +1,1 @@
+Asked the agent about simultaneous POSTs and SQLite options. ADR wording drafted with Claude (claude.ai chat); I chose option 1.
