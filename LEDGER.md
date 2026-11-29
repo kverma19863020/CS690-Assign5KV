@@ -78,3 +78,12 @@ review:    three commits in order spec, test, code. Checked every expected value
 checks:    python -m pytest: 3 failed, 183 passed in 4.07s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
 evidence:  R11, R9 order
 risk:      the count and the insert race the same way as R7 until ADR 0001
+
+## Entry 8
+artifact:  commit 74581e4, legacy/old_format.py refactor, tests/legacy/test_old_format.py
+tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
+prompts:   handout refactor prompt; prompts/10-refactor.txt
+review:    characterization tests committed before the refactor and unchanged after it. Read the diff: type hints, docstrings, one split per field, named constants. All 27 pinned cases pass on the first try
+checks:    python -m pytest: 3 failed, 210 passed in 4.18s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
+evidence:  Part 10, tests/legacy
+risk:      behavior that no test pins could still differ
