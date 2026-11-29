@@ -69,3 +69,12 @@ review:    read git diff: routes only translate HTTP to service calls and errors
 checks:    python -m pytest tests/acceptance: 179 passed in 4.01s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
 evidence:  plan Task 3, R1 to R10
 risk:      no test sends concurrent requests (see ADR 0001)
+
+## Entry 7
+artifact:  commit dc05aaa, R11 in docs/spec.md, tests/acceptance/test_r11_daily_limit.py, app/
+tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
+prompts:   R11 code prompt; prompts/08-r11.txt; R11 tests drafted in claude.ai chat, prompts/08-r11-test.txt
+review:    three commits in order spec, test, code. Checked every expected value in the 7 R11 tests against R11. Read the diff: count by trimmed lower-case name on the date, checked after R7, 409 daily_limit
+checks:    python -m pytest: 3 failed, 183 passed in 4.07s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
+evidence:  R11, R9 order
+risk:      the count and the insert race the same way as R7 until ADR 0001
