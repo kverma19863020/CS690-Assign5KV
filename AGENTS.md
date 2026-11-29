@@ -20,7 +20,7 @@ another team. The backend in `app/` is built to match `docs/spec.md`.
 
 - `app/routes.py` only handles HTTP: it reads the request, calls the service, and turns
   the result or error into a response. No rules and no SQL here.
-- `app/service.py` enforces every rule in section 5 of `docs/spec.md` (R1 to R10), in the
+- `app/service.py` enforces every rule in section 5 of `docs/spec.md`, in the
   order R9 gives. It raises errors; it does not build HTTP responses.
 - `app/repository.py` is the only file that contains SQL.
 - `app/models.py` holds the request shapes.

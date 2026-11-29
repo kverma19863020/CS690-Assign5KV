@@ -1,0 +1,1 @@
+Fix: GET room_id=-1 must give 404 room_not_found (R2); D4 reworded so a decision does not change R2.

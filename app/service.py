@@ -27,7 +27,6 @@ from app.repository import Repository
 # since $ also matches before a trailing newline.
 DATE_FORMAT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 TIME_FORMAT = re.compile(r"[0-9]{2}:[0-9]{2}")
-DIGITS = re.compile(r"[0-9]+")
 INTEGER = re.compile(r"-?[0-9]+")
 
 FIELDS = ("room_id", "date", "start", "end", "booked_by")
@@ -92,14 +91,15 @@ class BookingService:
             raise InvalidRequest("The date must be a real day written as YYYY-MM-DD.")
         if room_id is None:
             return self.repo.list_bookings(date)
-        if not DIGITS.fullmatch(room_id):
+        # D4: an integer is an optional minus sign followed by digits.
+        if not INTEGER.fullmatch(room_id):
             raise InvalidRequest("The room_id query parameter must be an integer.")
         # int() refuses strings of more than 4300 digits, so count the digits first.
-        # Leading zeros do not change the number: 0001 is room 1.
-        significant = room_id.lstrip("0") or "0"
+        # The sign and leading zeros do not count: 0001 is room 1, -0001 is -1.
+        significant = room_id.lstrip("-").lstrip("0") or "0"
         if len(significant) > len(str(LARGEST_ID)):
             raise RoomNotFound("There is no room with that room_id.")
-        room = int(significant)
+        room = -int(significant) if room_id.startswith("-") else int(significant)
         if not could_exist(room) or not self.repo.room_exists(room):
             raise RoomNotFound(f"There is no room with id {room}.")
         return self.repo.list_bookings(date, room)

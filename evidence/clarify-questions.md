@@ -1,1 +1,0 @@
-mkdir -p evidence && pbpaste > evidence/clarify-questions.md
