@@ -26,7 +26,8 @@ def create_app(db_path: str = "roombook.db") -> FastAPI:
     repo.init_db()  # creates the tables if missing and adds the four rooms if there are none
     service = BookingService(repo)
 
-    app = FastAPI(title="RoomBook")
+    # Section 4 lists every route; FastAPI's /docs, /redoc and /openapi.json are not among them.
+    app = FastAPI(title="RoomBook", docs_url=None, redoc_url=None, openapi_url=None)
 
     # R9: FastAPI's own validation errors also use the error and message body.
     @app.exception_handler(RequestValidationError)
