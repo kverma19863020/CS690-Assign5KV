@@ -96,3 +96,12 @@ review:    characterization tests committed before the refactor and unchanged af
 checks:    python -m pytest: 3 failed, 210 passed in 4.18s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
 evidence:  Part 10, tests/legacy
 risk:      behavior that no test pins could still differ
+
+## Entry 9
+artifact:  commit 63d11aa, app/service.py GET room_id, docs/spec.md D4, REPORT.md answers, evidence/permission-denied.md
+tool:      Claude Code, main agent, Claude Opus 5.5, 2026-11-28
+prompts:   final check against RUBRIC.md; prompts/11-fix-negative-room.txt
+review:    a final spec check found that room_id=-1 gave 422, but R2 says any integer that is not a room gives 404, and my D4 (only digits) had changed a rule, which section 7 forbids. Reworded D4 and had the agent accept an optional minus sign. Also restored the prompt and tool refusal text in evidence/permission-denied.md, which had been cut when copied
+checks:    python -m pytest: 3 failed, 210 passed in 4.44s. python tools/check_layers.py: Layer check passed: L1 to L5 hold.
+evidence:  R2, D4, Part 4 evidence
+risk:      +1 and other unusual integer spellings are still treated as not an integer
