@@ -1,0 +1,1 @@
+Characterization tests drafted with Claude (claude.ai chat) by running the current legacy/old_format.py; I re-ran every case on my machine.
