@@ -92,9 +92,14 @@ class BookingService:
             return self.repo.list_bookings(date)
         if not DIGITS.fullmatch(room_id):
             raise InvalidRequest("The room_id query parameter must be an integer.")
-        room = int(room_id)
+        # int() refuses strings of more than 4300 digits, so count the digits first.
+        # Leading zeros do not change the number: 0001 is room 1.
+        significant = room_id.lstrip("0") or "0"
+        if len(significant) > len(str(LARGEST_ID)):
+            raise RoomNotFound("There is no room with that room_id.")
+        room = int(significant)
         if not could_exist(room) or not self.repo.room_exists(room):
-            raise RoomNotFound(f"There is no room with id {room_id}.")
+            raise RoomNotFound(f"There is no room with id {room}.")
         return self.repo.list_bookings(date, room)
 
     # ---------- R3 to R7, in the order R9 gives ----------
