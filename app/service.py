@@ -169,6 +169,11 @@ class BookingService:
     def cancel_booking(self, booking_id: str) -> None:
         if not INTEGER.fullmatch(booking_id):
             raise InvalidRequest("The booking id must be an integer.")
-        number = int(booking_id)
+        # int() refuses strings of more than 4300 digits, so count the digits first.
+        # The sign and leading zeros do not count: -0005 is -5.
+        significant = booking_id.lstrip("-").lstrip("0") or "0"
+        if len(significant) > len(str(LARGEST_ID)):
+            raise BookingNotFound("There is no booking with that id.")
+        number = -int(significant) if booking_id.startswith("-") else int(significant)
         if not could_exist(number) or not self.repo.delete_booking(number):
-            raise BookingNotFound(f"There is no booking with id {booking_id}.")
+            raise BookingNotFound(f"There is no booking with id {number}.")
