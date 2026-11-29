@@ -1,7 +1,7 @@
 # RoomBook backend specification
 
 Version 1. This file is the source of truth for the backend. Tests, reviews and commits
-point at the rule IDs in section 5 (R1 to R10).
+point at the rule IDs in section 5 (R1 to R11).
 
 ## 1. What the backend does
 
@@ -137,6 +137,12 @@ empty body. Its time is free to book again. If no booking has that id:
 keeps data in the one file at `db_path`, never shares data between different files, and
 sees data saved earlier in the same file.
 
+**R11. Daily limit.** One person may hold at most two bookings on the same date,
+across all rooms. Two bookings belong to the same person when their `booked_by`
+values are equal after removing leading and trailing whitespace and ignoring
+upper and lower case. A third booking for that person on that date is rejected
+with `409 daily_limit`. Cancelling a booking frees its place.
+
 ## 6. Error codes
 
 | Status | `error` | Rule |
@@ -147,6 +153,7 @@ sees data saved earlier in the same file.
 | 404 | `room_not_found` | R2, R6 |
 | 404 | `booking_not_found` | R8 |
 | 409 | `overlap` | R7 |
+| 409 | `daily_limit` | R11 |
 
 ## 7. Decisions
 
@@ -172,8 +179,9 @@ your reason; it is not built in this assignment.
 
 **Proposed, not built.**
 
-- The page handles a `daily_limit` error, but no rule in sections 5 and 6 defines it, so it is not built until the spec adds it.
+- (none: daily_limit became R11 in version 2)
 
 ## 8. Change log
 
 - Version 1: first version.
+- Version 2: R11 added.

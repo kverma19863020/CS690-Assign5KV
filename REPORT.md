@@ -26,7 +26,14 @@ One row for every finding in `evidence/review.md` and `evidence/contract-check.m
 
 | # | Agent | Finding, in a few words | Fixed (commit SHA) or rejected (reason) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | reviewer | GET room_id over 4300 digits crashes with 500 (R2, R9) | Fixed, f4aa50a |
+| 2 | reviewer | DELETE id over 4300 digits crashes with 500 (R8, R9) | Fixed, 39875c5 |
+| 3 | reviewer | POST room_id over 4300 digits gives invalid_request, not room_not_found | Rejected: Python's JSON parser itself refuses such integers; fixing needs an interpreter-wide limit change, and no real client sends this |
+| 4 | reviewer | /docs, /redoc, /openapi.json left on | Fixed, c5cbaef |
+| 5 | reviewer | unknown routes, 405 and 500 use FastAPI's default body | Rejected: not in the spec. R9 covers only section 4 endpoints, section 6 has no 405/500 codes, and the plan excludes it |
+| 6 | reviewer | overlap check and insert are not one transaction (R7 race) | Rejected for now: not in the spec; decided in ADR 0001 (Part 9) |
+| 7 | reviewer | fallback message does not name the field (D6) | Fixed, 5bca1f6 |
+| 8 | contract-checker | page handles daily_limit, backend never sends it | Rejected: not in the spec. Listed under Proposed, not built; added in Part 8 as R11 |
 
 ## 5. The spec change (Part 8)
 
